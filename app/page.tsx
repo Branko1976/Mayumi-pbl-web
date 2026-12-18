@@ -510,7 +510,7 @@ function InterviewScreen({ session, setSession, steps, languages, onRestart }: {
             {currentStep.label}
           </p>
           <div className="flex items-center gap-1.5 flex-wrap justify-end shrink-0">
-            <PdfButton url={currentStep.casePdf} className="text-xs px-2.5 py-1.5 rounded-md border border-[var(--color-line)] text-[var(--color-sage)] hover:bg-[var(--color-paper-card)]" />
+            <PdfButton url={currentStep.casePdf} page={currentStep.casePage} className="text-xs px-2.5 py-1.5 rounded-md border border-[var(--color-line)] text-[var(--color-sage)] hover:bg-[var(--color-paper-card)]" />
             {typeof currentStep.clipStart === "number" && (
               <VideoButton start={currentStep.clipStart} className="text-xs px-2.5 py-1.5 rounded-md border border-[var(--color-line)] text-[var(--color-sage)] hover:bg-[var(--color-paper-card)]" />
             )}

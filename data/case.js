@@ -54,6 +54,8 @@ export const CASE_META = {
 export const STEPS = [
   {
     key: "initial_information",
+    casePdf: "/case/mayumi_initial_information.pdf",
+    casePage: 1,
     order: 0,
     label: "Initial Information",
     settingNote:
@@ -92,6 +94,8 @@ export const STEPS = [
   },
   {
     key: "session1_part1",
+    casePdf: "/case/mayumi_session1_part1.pdf",
+    casePage: 2,
     order: 1,
     label: "Session 1 — Part 1 (Chief Complaint)",
     settingNote:
@@ -122,6 +126,8 @@ export const STEPS = [
   },
   {
     key: "session1_part2",
+    casePdf: "/case/mayumi_session1_part2.pdf",
+    casePage: 3,
     order: 2,
     label: "Session 1 — Part 2 (Home Visit / Interview with Mayumi)",
     settingNote:
@@ -171,6 +177,8 @@ export const STEPS = [
   },
   {
     key: "session1_part3",
+    casePdf: "/case/mayumi_session1_part3.pdf",
+    casePage: 4,
     order: 3,
     label: "Session 1 — Part 3 (Examination & MFQ)",
     settingNote:
@@ -255,6 +263,8 @@ export const STEPS = [
   },
   {
     key: "session2_part1",
+    casePdf: "/case/mayumi_session2_part1.pdf",
+    casePage: 5,
     order: 4,
     label: "Session 2 — Part 1 (Lab & Imaging Results)",
     settingNote: "Results are back from the investigations ordered at the previous visit.",
@@ -296,6 +306,8 @@ export const STEPS = [
   },
   {
     key: "session2_part2",
+    casePdf: "/case/mayumi_session2_part2.pdf",
+    casePage: 6,
     order: 5,
     label: "Session 2 — Part 2 (Management, Course, and Outcome)",
     settingNote:

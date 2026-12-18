@@ -8,6 +8,7 @@ export interface CaseStep {
   settingNote: string;
   availableCharacters: CharacterKey[];
   casePdf?: string;   // e.g. "/case/mayumi_session1_part1.pdf" — step passage highlighted
+  casePage?: number;  // page of the case PDF to open at
   clipStart?: number; // seconds into the case video
 }
 

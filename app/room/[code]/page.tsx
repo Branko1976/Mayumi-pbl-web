@@ -295,7 +295,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
             <p className="text-sm leading-relaxed">{step?.settingNote}</p>
             {step?.casePdf && (
               <div className="mt-2">
-                <PdfButton url={step.casePdf} className="text-xs px-2.5 py-1.5 rounded-md border" />
+                <PdfButton url={step.casePdf} page={step.casePage} className="text-xs px-2.5 py-1.5 rounded-md border" />
               </div>
             )}
             {typeof step?.clipStart === "number" && (
