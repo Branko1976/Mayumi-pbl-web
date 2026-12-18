@@ -9,6 +9,8 @@ import {
 } from "@/lib/client";
 import type { SessionData, CaseStep, CaseMeta, Language, Message, AiScoreResult, TutorReview } from "@/lib/types";
 import { CHARACTER_LABELS, CHARACTER_COLORS, STEPS_ORDER } from "@/lib/types";
+import VideoButton from "@/components/VideoButton";
+import PdfButton from "@/components/PdfButton";
 
 // ── Shared tiny components ────────────────────────────────────────────────────
 
@@ -233,6 +235,12 @@ function StartScreen({ meta, existing, onStart, onResume }: {
             Tutor dashboard
           </a>
         </div>
+        <p className="text-center -mt-3 mb-6">
+          <a href="/manual/PBL-app-user-manual.pdf" target="_blank" rel="noopener noreferrer"
+            className="text-sm text-[var(--color-ink-soft)] underline underline-offset-2 hover:text-[var(--color-sage)]">
+            📖 How to use this app (user manual, PDF)
+          </a>
+        </p>
 
         {existing && !confirmRestart && (
           <div className="mb-5 p-5 rounded-lg border border-[var(--color-sage)] bg-[var(--color-paper-card)]">
@@ -291,6 +299,7 @@ function InterviewScreen({ session, setSession, steps, languages, onRestart }: {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [advancing, setAdvancing] = useState(false);
+  const [gettingFeedback, setGettingFeedback] = useState(false);
   const [goingBack, setGoingBack] = useState(false);
   const [typing, setTyping] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -335,6 +344,29 @@ function InterviewScreen({ session, setSession, steps, languages, onRestart }: {
       setErrorMsg(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setSending(false); setTyping(false);
+    }
+  }
+
+  // Student asks for their own AI feedback on the current step, without advancing.
+  async function getFeedback() {
+    if (gettingFeedback) return;
+    const transcript = session.messages
+      .filter(m => m.stepKey === currentStep.key)
+      .map(m => ({ sender: m.sender, addressedTo: m.addressedTo, content: m.content }));
+    if (!transcript.some(m => m.sender === "student")) {
+      setErrorMsg("Ask at least one question in this step before requesting feedback.");
+      return;
+    }
+    setGettingFeedback(true); setErrorMsg(null);
+    try {
+      const result = await apiScore(currentStep.key, transcript);
+      setAiScore(session, currentStep.key, result);
+      setSession({ ...session });
+      setTimeout(() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }), 50);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not get feedback.");
+    } finally {
+      setGettingFeedback(false);
     }
   }
 
@@ -478,6 +510,13 @@ function InterviewScreen({ session, setSession, steps, languages, onRestart }: {
             {currentStep.label}
           </p>
           <div className="flex items-center gap-1.5 flex-wrap justify-end shrink-0">
+            <PdfButton url={currentStep.casePdf} className="text-xs px-2.5 py-1.5 rounded-md border border-[var(--color-line)] text-[var(--color-sage)] hover:bg-[var(--color-paper-card)]" />
+            {typeof currentStep.clipStart === "number" && (
+              <VideoButton start={currentStep.clipStart} className="text-xs px-2.5 py-1.5 rounded-md border border-[var(--color-line)] text-[var(--color-sage)] hover:bg-[var(--color-paper-card)]" />
+            )}
+            <Btn onClick={getFeedback} variant="ghost" disabled={gettingFeedback} className="text-xs px-2.5 py-1.5">
+              {gettingFeedback ? "Thinking…" : "★ Get my AI feedback"}
+            </Btn>
             <Btn onClick={handleExport} variant="ghost" disabled={exporting} className="text-xs px-2.5 py-1.5">
               {exporting ? "…" : "Export (.docx)"}
             </Btn>

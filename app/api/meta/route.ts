@@ -5,12 +5,14 @@ import { LANGUAGES } from "@/data/languages.js";
 export async function GET() {
   return NextResponse.json({
     meta: CASE_META,
-    steps: (STEPS as { key: string; order: number; label: string; settingNote: string; availableCharacters: string[] }[]).map((s) => ({
+    steps: (STEPS as { key: string; order: number; label: string; settingNote: string; availableCharacters: string[]; casePdf?: string; clipStart?: number }[]).map((s) => ({
       key: s.key,
       order: s.order,
       label: s.label,
       settingNote: s.settingNote,
       availableCharacters: s.availableCharacters,
+      casePdf: s.casePdf,
+      clipStart: s.clipStart,
     })),
     languages: LANGUAGES,
   });

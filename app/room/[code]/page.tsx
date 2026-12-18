@@ -14,6 +14,8 @@ import {
   loadLocalRoomIdentity,
 } from "@/lib/room-client";
 import { CHARACTER_LABELS, CHARACTER_COLORS } from "@/lib/types";
+import VideoButton from "@/components/VideoButton";
+import PdfButton from "@/components/PdfButton";
 import type { RoomStudentProgress, RoomChatMessage, CaseStep, CaseMeta, Language } from "@/lib/types";
 
 type Stage = "checking" | "gate" | "join" | "interview" | "complete";
@@ -36,6 +38,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
   const [chatInput, setChatInput] = useState("");
   const [sending, setSending] = useState(false);
   const [scoring, setScoring] = useState(false);
+  const [gettingFeedback, setGettingFeedback] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   // Silent password check, then load case meta.
@@ -153,6 +156,20 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
       alert(err instanceof Error ? err.message : "Could not move to the next step.");
     } finally {
       setScoring(false);
+    }
+  }
+
+  // Student asks for their own AI feedback on the current step, without advancing.
+  async function handleGetFeedback() {
+    if (!progress || gettingFeedback) return;
+    setGettingFeedback(true);
+    try {
+      const { session: p } = await apiRoomScore(code, studentId);
+      setProgress(p);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Could not get feedback.");
+    } finally {
+      setGettingFeedback(false);
     }
   }
 
@@ -276,6 +293,16 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
         <main className="flex-1 flex flex-col p-6 gap-4 overflow-y-auto max-w-3xl mx-auto w-full">
           <div className="rounded-xl p-4" style={{ background: "var(--color-paper-card)", border: "1px solid var(--color-line)" }}>
             <p className="text-sm leading-relaxed">{step?.settingNote}</p>
+            {step?.casePdf && (
+              <div className="mt-2">
+                <PdfButton url={step.casePdf} className="text-xs px-2.5 py-1.5 rounded-md border" />
+              </div>
+            )}
+            {typeof step?.clipStart === "number" && (
+              <div className="mt-2">
+                <VideoButton start={step.clipStart} className="text-xs px-2.5 py-1.5 rounded-md border" />
+              </div>
+            )}
           </div>
 
           <div className="flex gap-2 flex-wrap">
@@ -349,6 +376,27 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
                 AI-suggested score: {stepScore.ai.score ?? "—"} / 100
               </p>
               <p style={{ color: "var(--color-ink-soft)" }}>{stepScore.ai.feedback}</p>
+              {stepScore.ai.rubric?.length > 0 && (
+                <ul className="mt-2 space-y-0.5 text-xs">
+                  {stepScore.ai.rubric.map((r, i) => (
+                    <li key={i} style={{ color: "var(--color-ink-soft)" }}>
+                      {r.met === true ? "✓" : r.met === "partial" ? "◐" : "✕"} {r.criterion}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {(stepScore.ai.strengths?.length > 0 || stepScore.ai.areas_for_improvement?.length > 0) && (
+                <div className="grid grid-cols-2 gap-3 mt-3 text-xs">
+                  <div>
+                    <p className="font-semibold mb-1" style={{ color: "var(--color-sage)" }}>Strengths</p>
+                    <ul>{(stepScore.ai.strengths || []).map((x, i) => <li key={i}>• {x}</li>)}</ul>
+                  </div>
+                  <div>
+                    <p className="font-semibold mb-1" style={{ color: "var(--color-clay)" }}>To improve</p>
+                    <ul>{(stepScore.ai.areas_for_improvement || []).map((x, i) => <li key={i}>• {x}</li>)}</ul>
+                  </div>
+                </div>
+              )}
               {stepScore.tutor?.reviewed && (
                 <p className="mt-2 font-medium" style={{ color: "var(--color-clay-dark)" }}>
                   Tutor score: {stepScore.tutor.score} / 100 {stepScore.tutor.feedback ? `— ${stepScore.tutor.feedback}` : ""}
@@ -365,6 +413,14 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
               style={{ border: "1px solid var(--color-line)" }}
             >
               ← Back
+            </button>
+            <button
+              onClick={handleGetFeedback}
+              disabled={gettingFeedback || scoring}
+              className="px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-60"
+              style={{ border: "1px solid var(--color-sage)", color: "var(--color-sage)" }}
+            >
+              {gettingFeedback ? "Thinking…" : "★ Get my AI feedback"}
             </button>
             <button
               onClick={handleNextStep}

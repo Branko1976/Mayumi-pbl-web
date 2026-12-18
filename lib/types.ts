@@ -7,6 +7,8 @@ export interface CaseStep {
   label: string;
   settingNote: string;
   availableCharacters: CharacterKey[];
+  casePdf?: string;   // e.g. "/case/mayumi_session1_part1.pdf" — step passage highlighted
+  clipStart?: number; // seconds into the case video
 }
 
 export interface CaseMeta {
@@ -108,6 +110,11 @@ export const CHARACTER_COLORS: Record<string, string> = {
   mother: "#6B5B95",
   narrator: "#8A8478",
 };
+
+export function formatClipTime(seconds?: number): string {
+  const s = Math.max(0, Math.floor(seconds || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
 
 export const STEPS_ORDER = [
   "initial_information",
